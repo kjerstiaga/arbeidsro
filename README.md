@@ -8,6 +8,8 @@ Fanen **Grenser** hjelper med å vurdere forespørsler i jobben: hva du gjør se
 
 Fanen **GTD** (Getting Things Done) har innboks, neste handlinger, venter på, prosjekter, kanskje en gang og ukentlig gjennomgang.
 
+Appen har fire faner: **I dag**, **Timer** (uke, måned, fordeling, gradert fravær), **Oppgaver** (GTD og Grenser) og **Innstillinger**.
+
 ## Data
 Alt lagres i `localStorage` i nettleseren på enheten, og ingenting sendes til noen server. Bruk **Innstillinger → Sikkerhetskopi** til å laste ned en JSON-fil og til å flytte dataene til en annen enhet. Appen minner deg på sikkerhetskopi etter 30 dager.
 

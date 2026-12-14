@@ -148,3 +148,8 @@ dialog::backdrop{background:rgba(20,14,10,.6)}
 .gtd .row{margin-top:6px}
 details.card{margin-top:14px}
 details.card summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+nav.tabs{margin-bottom:12px}
+nav.tabs.sub{margin-top:-6px;border-bottom:0;padding:0}
+nav.tabs.sub[hidden]{display:none}
+nav.tabs.sub button{min-height:44px;border:1px solid var(--ctl);border-radius:999px;font-size:.92rem}
+nav.tabs.sub button[aria-current="page"]{background:var(--fg);color:var(--bg);border-color:transparent;box-shadow:none}

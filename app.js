@@ -71,12 +71,17 @@ function keepFocus(fn, fallback) {
 }
 
 /* ---------- visninger ---------- */
-const TABS = [["today", "I dag"], ["week", "Uke"], ["month", "Måned"], ["alloc", "Fordeling"], ["sick", "Gradert fravær"], ["boundary", "Grenser"], ["gtd", "GTD"], ["settings", "Innstillinger"]];
+const GROUPS = [["I dag", [["today", "I dag"]]], ["Timer", [["week", "Uke"], ["month", "Måned"], ["alloc", "Fordeling"], ["sick", "Gradert fravær"]]], ["Oppgaver", [["gtd", "GTD"], ["boundary", "Grenser"]]], ["Innstillinger", [["settings", "Innstillinger"]]]];
+const lastView = {};
 function render() {
   shownDay = today();
   keepFocus(() => {
     $("#dateLine").textContent = dlong(today()) + " · uke " + isoWeek(today());
-    $("#tabs").innerHTML = TABS.map(([k, l]) => `<button type="button" ${S.tab === k ? 'aria-current="page"' : ""} data-act="tab" data-k="${k}">${l}</button>`).join("");
+    const cur = GROUPS.find(g => g[1].some(v => v[0] === S.tab)); lastView[cur[0]] = S.tab;
+    const btn = (k, l, on, extra) => `<button type="button" ${on ? 'aria-current="page"' : ""} data-act="tab" data-k="${k}" ${extra}>${l}</button>`;
+    $("#tabs").innerHTML = GROUPS.map(g => btn(lastView[g[0]] || g[1][0][0], g[0], g === cur, `data-grp="${g[0]}"`)).join("");
+    $("#subtabs").hidden = cur[1].length < 2;
+    $("#subtabs").innerHTML = cur[1].length < 2 ? "" : cur[1].map(v => btn(v[0], v[1], v[0] === S.tab, "data-sub")).join("");
     $("#kundeList").innerHTML = kunder().map(k => `<option value="${esc(k)}">`).join("");
     const v = { today: vToday, week: vWeek, month: vMonth, alloc: vAlloc, sick: vSick, boundary: vBoundary, gtd: vGtd, settings: vSettings }[S.tab]();
     $("#view").innerHTML = v; paintSync(); tick();
