@@ -1,4 +1,4 @@
-/* Timeføring – fanen «GTD»: fang opp, avklar, organiser, gjennomgå, gjør. Lagres i innstillingene (og dermed i sikkerhetskopien). */
+/* Arbeidsro – fanen «GTD»: fang opp, avklar, organiser, gjennomgå, gjør. Lagres i innstillingene (og dermed i sikkerhetskopien). */
 "use strict";
 const GTD_LISTS = [["inbox", "Innboks", "Tom innboks. Alt er avklart."], ["next", "Neste handlinger", "Ingen neste handlinger."], ["waiting", "Venter på", "Du venter ikke på noen."], ["project", "Prosjekter", "Ingen prosjekter. Et prosjekt er alt som krever mer enn ett steg."], ["someday", "Kanskje en gang", "Ingenting på vent."], ["done", "Ferdig", "Ingenting ferdig ennå."]];
 const GTD_REVIEW = ["Tøm innboksen", "Gå gjennom kalenderen, forrige og neste uke", "Har hvert prosjekt en neste handling?", "Purr på det du venter på", "Se over «Kanskje en gang»"];

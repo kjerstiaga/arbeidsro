@@ -1,4 +1,4 @@
-/* Timeføring – fanen «Grenser»: vurder en forespørsel og få svarutkast. Regelen ligger i core.js (advise).
+/* Arbeidsro – fanen «Grenser»: vurder en forespørsel og få svarutkast. Regelen ligger i core.js (advise).
    Rolleteksten skriver brukeren selv; den lagres bare på enheten, aldri i koden. */
 "use strict";
 const GB = { type: "core", csm: "unknown", risk: false, time: false, reflex: false, who: "", when: "", leader: "", done: false };

@@ -1,7 +1,7 @@
 {
-  "name": "Timeføring",
-  "short_name": "Timeføring",
-  "description": "Logg inn og ut, lunsj, fravær og flextid, med uke- og månedsoversikt og CSV-eksport.",
+  "name": "Arbeidsro",
+  "short_name": "Arbeidsro",
+  "description": "Timeføring, GTD og grenser. Logg inn og ut, lunsj, fravær og flextid, med uke- og månedsoversikt og CSV-eksport.",
   "lang": "nb",
   "dir": "ltr",
   "start_url": "./",

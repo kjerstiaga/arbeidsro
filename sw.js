@@ -1,8 +1,8 @@
-/* Timeføring – service worker.
+/* Arbeidsro – service worker.
    Alt er lokalt (ingen eksterne fonter), så appen fungerer uten nett.
    Nettet først, lager som reserve, så du alltid får nyeste versjon. Øk VERSION når filene endres. */
-var VERSION = 'v5';
-var APP = 'timeforing-app-' + VERSION;
+var VERSION = 'v6';
+var APP = 'arbeidsro-app-' + VERSION;
 var SHELL = ['./', 'index.html', 'app.css', 'app.js', 'grenser.js', 'gtd.js', 'core.js', 'fonts.css',
   'fonts/NaPNcYPdHfdVxJw0IfIP0lvYFqijb-UxCtm5_wdGseiJn3q0oEZ-W2Q.woff2',
   'fonts/3y9K6as8bTXq_nANBjzKo3IeZx8z6up5BeSl9D4dj_x9PpZBMlGIInHWUSNIpvI.woff2',
@@ -14,7 +14,7 @@ self.addEventListener('install', function (e) {
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k.indexOf('timeforing-') === 0 && k !== APP; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k.indexOf('arbeidsro-') === 0 && k !== APP; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function (e) {

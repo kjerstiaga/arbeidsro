@@ -1,4 +1,4 @@
-/* Timeføring – grensesnitt og lagring. Regnereglene ligger i core.js. */
+/* Arbeidsro – grensesnitt og lagring. Regnereglene ligger i core.js. */
 "use strict";
 const { pad, iso, parseD, addDays, dow, mondayOf, isoWeek, tm, mt, sum, range, parseDur, holiday, TOL } = TFCore;
 const $ = s => document.querySelector(s);
@@ -375,7 +375,7 @@ function sickText(p) {
 }
 function backup() {
   const data = { app: "timeforing", version: 1, exported: today(), settings: S.settings, days: S.days };
-  if (saveFile("timeforing-sikkerhetskopi-" + today() + ".json", JSON.stringify(data, null, 1), "application/json")) { lsSet(K_BACKUP, today()); render(); }
+  if (saveFile("arbeidsro-sikkerhetskopi-" + today() + ".json", JSON.stringify(data, null, 1), "application/json")) { lsSet(K_BACKUP, today()); render(); }
 }
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 function readBackup(text) {
@@ -448,7 +448,7 @@ document.addEventListener("change", e => {
   if (E && el.dataset.p && el.closest("#dlg")) { setPath(E.d, el.dataset.p, el.type === "checkbox" ? el.checked : el.value); return; }
   if (el.id === "importFile") {
     const file = el.files && el.files[0]; if (!file) return;
-    file.text().then(t => { const r = readBackup(t); el.value = ""; if (!r) { toast("Filen er ikke en sikkerhetskopi fra Timeføring"); return; } pendingImport = r; M = { type: "import", count: Object.keys(r.days).length, exported: r.exported }; renderModal(); openDlg(); $("#dlgT").focus(); });
+    file.text().then(t => { const r = readBackup(t); el.value = ""; if (!r) { toast("Filen er ikke en sikkerhetskopi fra Arbeidsro"); return; } pendingImport = r; M = { type: "import", count: Object.keys(r.days).length, exported: r.exported }; renderModal(); openDlg(); $("#dlgT").focus(); });
     return;
   }
   if (el.dataset.gtd) { const [id, f] = el.dataset.gtd.split("."); gtdSave({ items: gtd().items.map(x => x.id === id ? { ...x, [f]: el.value } : x) }, f === "list"); return; }

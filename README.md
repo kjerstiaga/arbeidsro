@@ -1,8 +1,8 @@
-# Timeføring
+# Arbeidsro
 
-Personlig timeføring som en egen app: logg inn og ut med ett trykk, start og stopp lunsj, registrer fravær (ferie, sykdom, avspasering, permisjon), følg flextid mot 7,5 timer per dag, se uke og måned, fordel timer på kunde og kategori, følg gradert fravær uke for uke og eksporter til CSV for norsk Excel.
+Timeføring, oppgaver og grenser i én app: logg inn og ut med ett trykk, start og stopp lunsj, registrer fravær (ferie, sykdom, avspasering, permisjon), følg flextid mot 7,5 timer per dag, se uke og måned, fordel timer på kunde og kategori, følg gradert fravær uke for uke og eksporter til CSV for norsk Excel.
 
-Åpnes på <https://kjerstiaga.github.io/timeforing/> og kan legges til på startskjermen.
+Åpnes på <https://kjerstiaga.github.io/arbeidsro/> og kan legges til på startskjermen.
 
 Fanen **Grenser** hjelper med å vurdere forespørsler i jobben: hva du gjør selv, hva du sender videre, og korte svarutkast. Rolleteksten skriver du selv i appen, og den ligger ikke i koden.
 

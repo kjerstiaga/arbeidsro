@@ -1,4 +1,4 @@
-/* Timeføring – regnekjernen. Ren logikk uten tilgang til DOM eller lagring, så den kan testes (tests.html).
+/* Arbeidsro – regnekjernen. Ren logikk uten tilgang til DOM eller lagring, så den kan testes (tests.html).
    makeCore(S, clock) får tilstanden S og en klokke {today(), nowMin()}, så testene kan sette tiden selv. */
 (function (root) {
 "use strict";
