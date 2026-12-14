@@ -15,7 +15,7 @@ Alt lagres i `localStorage` i nettleseren på enheten, og ingenting sendes til n
 
 ## Teknikk
 - Ren HTML, CSS og JavaScript uten rammeverk eller byggesteg.
-- `core.js` er regnekjernen (dato, helligdager, flextid, gradert fravær) uten DOM. `tests.html` kjører 57 tester av den: åpne siden via en lokal webserver og se at det står «Alle … tester består».
+- `core.js` er regnekjernen (dato, helligdager, flextid, gradert fravær) uten DOM. `tests.html` kjører 63 tester av den: åpne siden via en lokal webserver og se at det står «Alle … tester består».
 - `sw.js` gjør appen tilgjengelig uten nett. Øk `VERSION` når filene endres.
 - Skriftene ligger i `fonts/` (ingen forespørsler til Google). Bricolage Grotesque og Atkinson Hyperlegible er under SIL Open Font License.
 - Innholdssikkerhetspolicy i `index.html` tillater bare egne filer.

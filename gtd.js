@@ -1,6 +1,6 @@
 /* Arbeidsro – fanen «GTD»: fang opp, avklar, organiser, gjennomgå, gjør. Lagres i innstillingene (og dermed i sikkerhetskopien). */
 "use strict";
-const GTD_LISTS = [["inbox", "Innboks", "Tom innboks. Alt er avklart."], ["next", "Neste handlinger", "Ingen neste handlinger."], ["waiting", "Venter på", "Du venter ikke på noen."], ["project", "Prosjekter", "Ingen prosjekter. Et prosjekt er alt som krever mer enn ett steg."], ["someday", "Kanskje en gang", "Ingenting på vent."], ["done", "Ferdig", "Ingenting ferdig ennå."]];
+const GTD_LISTS = [["inbox", "Innboks", "Ingen oppgaver i innboksen."], ["next", "Neste handlinger", "Ingen neste handlinger."], ["waiting", "Venter på", "Ingen saker til oppfølging."], ["project", "Prosjekter", "Ingen prosjekter."], ["someday", "Kanskje en gang", "Ingen oppgaver her."], ["done", "Ferdig", "Ingen fullførte oppgaver."]];
 const GTD_REVIEW = ["Tøm innboksen", "Gå gjennom kalenderen, forrige og neste uke", "Har hvert prosjekt en neste handling?", "Purr på det du venter på", "Se over «Kanskje en gang»"];
 let gtdConfirm = null;
 const gtd = () => S.settings.gtd || { items: [], reviewed: "" };
@@ -22,11 +22,11 @@ function vGtd() {
     const items = g.items.filter(x => x.list === k).sort((a, b) => (a.due || "9").localeCompare(b.due || "9"));
     const body = items.length ? `<ul class="log">${items.map(gtdItem).join("")}</ul>` : `<div class="empty">${empty}</div>`;
     if (k === "done") return `<details class="card"${items.some(x => x.id === gtdConfirm) ? " open" : ""}><summary>${label} (${items.length})</summary>${body}</details>`;
-    return `<section class="card"><h2>${label} (${items.length})</h2>${k === "inbox" && items.length ? '<p class="note first">Kan det gjøres på under to minutter? Gjør det nå. Hvis ikke: velg en liste.</p>' : ""}${body}</section>`;
+    return `<section class="card"><h2>${label} (${items.length})</h2>${k === "inbox" && items.length ? '<p class="note first">Under to minutter? Vurder å gjøre det med en gang. Ellers: velg liste.</p>' : ""}${body}</section>`;
   }).join("");
-  return `<section class="card"><h2>Fang opp</h2><form class="row" data-form="gtd" novalidate><label class="f grow">Hva har du i hodet?<input id="gtdText" autocomplete="off" aria-describedby="gtdErr"></label><button type="submit" class="btn pri">Legg i innboksen</button></form><p class="err" id="gtdErr" role="alert"></p></section>
+  return `<section class="card"><h2>Fang opp</h2><form class="row" data-form="gtd" novalidate><label class="f grow">Ny oppgave<input id="gtdText" autocomplete="off" aria-describedby="gtdErr"></label><button type="submit" class="btn pri">Legg i innboksen</button></form><p class="err" id="gtdErr" role="alert"></p></section>
   ${sections}
   <section class="card"><h2>Ukentlig gjennomgang</h2><ul>${GTD_REVIEW.map(t => `<li>${t}</li>`).join("")}</ul>
     <p class="note">${g.reviewed ? "Sist gjort " + dmy(g.reviewed) + "." : "Ikke gjort ennå."}</p>
-    <button type="button" class="btn" data-act="gtdReview">Jeg har gjort gjennomgangen</button></section>`;
+    <button type="button" class="btn" data-act="gtdReview">Marker gjennomgang som utført</button></section>`;
 }

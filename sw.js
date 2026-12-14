@@ -1,7 +1,7 @@
 /* Arbeidsro – service worker.
    Alt er lokalt (ingen eksterne fonter), så appen fungerer uten nett.
    Nettet først, lager som reserve, så du alltid får nyeste versjon. Øk VERSION når filene endres. */
-var VERSION = 'v6';
+var VERSION = 'v7';
 var APP = 'arbeidsro-app-' + VERSION;
 var SHELL = ['./', 'index.html', 'app.css', 'app.js', 'grenser.js', 'gtd.js', 'core.js', 'fonts.css',
   'fonts/NaPNcYPdHfdVxJw0IfIP0lvYFqijb-UxCtm5_wdGseiJn3q0oEZ-W2Q.woff2',

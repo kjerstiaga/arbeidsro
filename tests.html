@@ -74,22 +74,28 @@ eq("parseDur tekst", T.parseDur("abc"), 0);
   eq("to uker i perioden", ws.length, 2); eq("tillatt uke 1 = 5 × 180", ws[0].w.target, 900); eq("fravær (t) uke 1 = 5 × 270", ws[0].sy, 1350); }
 { const sick = [{ id: "a", from: "2026-11-30", to: "2026-12-04", grad: 50 }];
   const { C } = mk({ "2026-12-01": { seg: [{ i: "08:00", o: "16:00" }] }, "2026-12-02": { seg: [{ i: "08:00", o: "16:00" }] }, "2026-12-03": { seg: [{ i: "08:00", o: "16:00" }] } }, { sick }, "2026-12-09");
-  eq("over grensen når mer enn 5 min over", C.sickWeeks(sick[0])[0].st[1], "Over grensen"); }
+  eq("over grensen når mer enn 5 min over", C.sickWeeks(sick[0])[0].st[1], "Over beregnet ramme"); }
 { const sick = [{ id: "a", from: "2026-11-30", to: "2026-12-04", grad: 50 }];
   const { C } = mk({}, { sick }, "2026-12-09");
-  eq("ingen registrering i passert uke", C.sickWeeks(sick[0])[0].st[1], "Ingen registrering"); }
+  eq("ingen registrering i passert uke", C.sickWeeks(sick[0])[0].st[1], "Mangler timeregistrering"); }
 
 /* tom dag */
 { const { C } = mk({}, null, "2026-12-09");
   eq("tom dag er tom", C.dayEmpty({}), true); eq("dag med notat er ikke tom", C.dayEmpty({ note: "x" }), false); }
 
 /* Grenser */
-eq("salg gjør du selv", T.advise({ type: "core", csm: "unknown" }).kind, "do");
-eq("risiko for avtalen eier du", T.advise({ type: "support", csm: "yes", risk: true }).kind, "own");
-eq("prioritering uten CSM er midlertidig din", T.advise({ type: "priority", csm: "no" }).kind, "prio");
-eq("konto med CSM sendes videre", T.advise({ type: "priority", csm: "yes" }).title, "Send videre til kundens CSM");
-eq("support sendes videre", T.advise({ type: "support", csm: "no" }).kind, "forward");
-eq("refleks gir pause-råd", T.advise({ type: "core", csm: "no", reflex: true }).notes.length, 1);
+eq("salg ligger hos deg", T.advise({ type: "commercial" }).kind, "own");
+eq("viktig kunde gir ikke automatisk eierskap", T.advise({ type: "support", risk: true, who: "Support" }).kind, "forward");
+eq("kritisk sak gir merknad om å holde kontakten", T.advise({ type: "support", risk: true, who: "Support" }).notes.length, 1);
+eq("ukjent ansvarlig skal avklares", T.advise({ type: "support", who: " " }).kind, "clarify");
+eq("kundeoppfølging med kjent utfører", T.advise({ type: "followup", who: "Support" }).doer, "other");
+eq("kundeoppfølging uten utfører", T.advise({ type: "followup" }).title, "Følg opp kunden og avklar ansvar");
+eq("koordinering med kjent team", T.advise({ type: "coordination", who: "Drift" }).kind, "coord");
+eq("leder bare ved beslutning", T.advise({ type: "decision" }).doer, "leader");
+eq("ingen leder ved support", T.advise({ type: "support", who: "Support" }).doer, "other");
+eq("sensitive saker avklares først", T.advise({ type: "sensitive", take: true }).kind, "sensitive");
+eq("vurderer å ta selv gir merknad", T.advise({ type: "delivery", who: "Leveranse", take: true }).notes[0], "Du kan følge opp kunden uten å overta oppgaven.");
+eq("ingen merknad om å overta når det er din oppgave", T.advise({ type: "commercial", take: true, time: true }).notes.length, 0);
 
 /* GTD */
 { const g = T.cleanGtd({ items: [{ id: "a1", t: "Ring", list: "next", due: "2026-12-20" }, { t: "" }, { id: "\"><x", t: "B", list: "ukjent", due: "i morgen" }], reviewed: "2026-12-11" });

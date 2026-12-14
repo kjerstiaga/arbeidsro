@@ -99,9 +99,9 @@ function makeCore(S, clock) {
       const list = range(m, addDays(m, 6)).filter(s => s >= p.from && s <= p.to), w = agg(list);
       const sy = list.reduce((x, s) => x + (dow(s) < 5 && !holiday(s) ? Math.round(S.settings.normMin * (+p.grad || 0) / 100) : 0), 0);
       const cur = list.includes(td), past = list[list.length - 1] < td, any = list.some(s => calc(s).has);
-      const st = past && !any ? ["warn", "Ingen registrering"]
-        : past || (!cur && list[0] < td) ? (w.net > w.target + TOL ? ["bad", "Over grensen"] : ["ok", "Innenfor"])
-        : cur ? (w.net > w.target + TOL ? ["bad", "Over grensen"] : ["", "Pågår"]) : ["grey", "Kommer"];
+      const st = past && !any ? ["warn", "Mangler timeregistrering"]
+        : past || (!cur && list[0] < td) ? (w.net > w.target + TOL ? ["bad", "Over beregnet ramme"] : ["ok", "Innenfor"])
+        : cur ? (w.net > w.target + TOL ? ["bad", "Over beregnet ramme"] : ["", "Pågår"]) : ["grey", "Kommer"];
       out.push({ m, from: list[0], to: list[list.length - 1], w, sy, st, full: S.settings.normMin * list.filter(s => dow(s) < 5 && !holiday(s)).length });
     }
     return out;
@@ -110,18 +110,25 @@ function makeCore(S, clock) {
   return { sickGrad, norm, openSeg, calc, dayEmpty, agg, flexTotal, sickWeeks };
 }
 
-/* Fanen «Grenser»: hva er riktig å gjøre med en forespørsel? type: core|priority|support|other, csm: yes|no|unknown */
-function advise({ type, csm, risk, time, reflex }) {
-  const notes = [];
-  if (reflex) notes.push("Vent ti minutter før du svarer. Ubehaget betyr ikke at du gjør noe galt.");
-  if (time && type !== "core") notes.push("Dette går på bekostning av salg og retention.");
-  const r = (kind, title, why) => ({ kind, title, why, notes });
-  if (risk) return r("own", "Ta eierskap til eskaleringen", "Avtalen står på spill. Du eier oppfølgingen, men trenger ikke feilsøke selv.");
-  if (type === "core") return r("do", "Gjør det selv", "Dette er kjernen i rollen din.");
-  if (type === "priority" && csm === "no") return r("prio", "Midlertidig ditt: prioriter, ikke løs", "Kontoen har ingen egen CSM, så prioriteringen er din inntil videre.");
-  if (csm === "yes") return r("forward", "Send videre til kundens CSM", "Kontoen har egen CSM som skal eie dette.");
-  if (type === "priority") return r("forward", "Sjekk først om kontoen har egen CSM", "Har den ikke det, er prioriteringen din inntil videre.");
-  return r("forward", "Ta imot og send videre", "Du kan si ja til kunden og likevel nei til å løse saken selv.");
+/* Fanen «Grenser»: hvem eier kundeoppfølgingen, og hvem utfører arbeidet?
+   type: commercial|followup|coordination|support|delivery|decision|sensitive. doer: self|other|unclear|leader */
+function advise({ type, risk, take, time, who }) {
+  const known = !!String(who || "").trim(), notes = [];
+  const r = (kind, title, why, doer) => ({ kind, title, why, doer, notes });
+  let a;
+  if (type === "sensitive") a = r("sensitive", "Avklar før du svarer", "Ikke ta på deg nytt ansvar før omfang og ansvar er avklart. Skill mellom det du vet og det du antar.", "unclear");
+  else if (type === "decision") a = r("decision", "Avklar med leder", "Beslutningen ligger utenfor det du kan bestemme alene.", "leader");
+  else if (type === "commercial") a = r("own", "Dette ligger innenfor rollen din", "Kommersiell oppfølging er ditt ansvar.", "self");
+  else if (type === "followup") a = known
+    ? r("followup", risk ? "Følg opp kunden tett" : "Følg opp kunden", "Du eier kundeoppfølgingen. Selve arbeidet ligger hos andre.", "other")
+    : r("clarify", "Følg opp kunden og avklar ansvar", "Du eier kundeoppfølgingen, men det er ikke avklart hvem som gjør selve arbeidet.", "unclear");
+  else if (!known) a = r("clarify", "Avklar hvem som eier saken", "Det er ikke avklart hvem som skal gjøre arbeidet. Avklar det før du lover noe.", "unclear");
+  else if (type === "coordination") a = r("coord", "Prioriter og koordiner", "Du kan prioritere og følge opp uten å løse saken selv.", "other");
+  else a = r("forward", "Send videre til riktig team", type === "delivery" ? "Leveransen ligger hos andre." : "Teknisk support ligger hos andre.", "other");
+  if (risk && !["own", "followup", "sensitive"].includes(a.kind)) notes.push("Kritisk for kunden: hold kontakten mens andre jobber med saken.");
+  if (time && a.kind !== "own") notes.push("Vurder om dette skal prioriteres foran salgsarbeidet.");
+  if (take && a.doer !== "self") notes.push("Du kan følge opp kunden uten å overta oppgaven.");
+  return a;
 }
 
 /* GTD: slipp bare gjennom gyldige oppgaver fra en sikkerhetskopi */

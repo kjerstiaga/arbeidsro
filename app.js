@@ -135,22 +135,22 @@ function vToday() {
   const un = Math.max(0, c.net - c.al);
   return `
   <h2 class="sr">I dag</h2>
-  ${forgot ? `<div class="banner bad"><span>Du var fortsatt innlogget ${dm(forgot)} og har ikke logget ut. Den dagen teller ikke før utklokking er satt.</span><button type="button" class="btn sm" data-act="openDay" data-s="${forgot}">Rett opp</button></div>` : ""}
+  ${forgot ? `<div class="banner bad"><span>Mangler utlogging for ${dm(forgot)}. Dagen teller ikke i flextid før utloggingen er satt.</span><button type="button" class="btn sm" data-act="openDay" data-s="${forgot}">Rett opp</button></div>` : ""}
   ${!S.storageOk ? `<div class="banner bad" role="alert"><span>Nettleseren blokkerer lagring. Det du registrerer nå forsvinner når du lukker siden.</span></div>` : ""}
-  ${S.storageOk && Object.keys(S.days).length > 5 && daysSinceBackup() > 30 ? `<div class="banner"><span>Dataene dine ligger bare på denne enheten. Ta en sikkerhetskopi nå og da.</span><button type="button" class="btn sm" data-act="backup">Last ned sikkerhetskopi</button></div>` : ""}
+  ${S.storageOk && Object.keys(S.days).length > 5 && daysSinceBackup() > 30 ? `<div class="banner"><span>Husk sikkerhetskopi. Dataene lagres bare på denne enheten.</span><button type="button" class="btn sm" data-act="backup">Last ned sikkerhetskopi</button></div>` : ""}
   <section class="card hero" aria-label="Stempelur">
     <div><div class="clock" id="clock" aria-hidden="true"></div><div class="state">${state} <span class="mut sub">${sub}</span></div>
     <div class="big num" id="liveNet" role="timer" aria-label="Arbeidet i dag">0:00</div><div class="biglab">arbeidet i dag (timer:minutter)</div><div class="pills">${absTxt}${d.home ? '<span class="pill">Hjemmekontor</span>' : ""}${holiday(s) ? `<span class="pill ok">${holiday(s)}</span>` : ""}</div></div>
     <div class="actions">${btns}</div>
   </section>
   <section class="tiles" aria-label="Oversikt">
-    ${tile(g ? `Tillatt arbeid denne uka (${100 - g} %)` : "Denne uka", `${H(wk.net)} <span class="mut small">/ ${H(wk.target)} t</span>`, wk.rem >= 0 ? `Gjenstår ${H(wk.rem)} t` : `Over med ${H(-wk.rem)} t`, bar(wk.target ? wk.net / wk.target * 100 : 0, wk.rem < -TOL))}
+    ${tile(g ? `Beregnet ramme denne uka (${100 - g} %)` : "Denne uka", `${H(wk.net)} <span class="mut small">/ ${H(wk.target)} t</span>`, wk.rem >= 0 ? `Gjenstår ${H(wk.rem)} t` : `Over med ${H(-wk.rem)} t`, bar(wk.target ? wk.net / wk.target * 100 : 0, wk.rem < -TOL))}
     ${tile("Flextid totalt", `<span class="${flexTotal() >= 0 ? "pos" : "neg"}">${HS(flexTotal())} t</span>`, "Til og med i går, pluss i dag når du er utlogget")}
     <div class="tile"><div class="k">Saldo i dag</div><div class="v num" id="liveBal"></div><div class="s">Normtid i dag: ${H(c.norm)} t</div></div>
   </section>
-  <section class="card"><h2>Dagens logg</h2>${log.length ? `<ul class="log">${log.join("")}</ul>` : '<div class="empty">Ingenting registrert ennå.</div>'}</section>
-  <section class="card"><h2>Hva jobber du med i dag?</h2>
-    <ul class="log">${al || '<li class="empty">Ingen fordeling lagt inn. Valgfritt, men gir tall til kundeoversikten.</li>'}</ul>
+  <section class="card"><h2>Dagens logg</h2>${log.length ? `<ul class="log">${log.join("")}</ul>` : '<div class="empty">Ingen registreringer.</div>'}</section>
+  <section class="card"><h2>Tidsfordeling</h2>
+    <ul class="log">${al || '<li class="empty">Ingen timer fordelt ennå.</li>'}</ul>
     <p class="note">${c.net ? `Fordelt ${H(c.al)} t av ${H(c.net)} t. Ufordelt ${H(un)} t.` : ""}</p>
     <form class="row" data-form="alloc" novalidate>
       <label class="f">Kategori<select id="qCat">${CATS.map(x => `<option>${x}</option>`).join("")}</select></label>
@@ -176,18 +176,18 @@ function dayRows(list) {
     return `<tr class="${we || h ? "off" : ""} ${s === td ? "today" : ""}"><th scope="row" class="num nowrap"${s === td ? ' aria-current="date"' : ""}>${DN[dow(s)].slice(0, 3)} ${dm(s)}</th><td class="num">${io}</td><td class="r num">${c.lunch ? c.lunch + " min" : (d.noLunch ? "–" : "")}</td><td class="r num">${c.has ? H(c.net) : ""}</td><td>${ab}</td><td>${tags}</td><td class="r num">${bal}</td><td class="r"><button type="button" class="btn ghost sm" data-act="openDay" data-s="${s}" aria-label="Rediger ${lbl}">Rediger</button></td></tr>`;
   }).join("");
 }
-const dayHead = `<thead><tr><th scope="col">Dag</th><th scope="col">Inn – ut</th><th scope="col" class="r">Lunsj</th><th scope="col" class="r">Arbeidet (t)</th><th scope="col">Fravær</th><th scope="col">Merknad</th><th scope="col" class="r">Saldo (t)</th><th scope="col"><span class="sr">Handling</span></th></tr></thead>`;
+const dayHead = `<thead><tr><th scope="col">Dag</th><th scope="col">Inn – ut</th><th scope="col" class="r">Lunsj</th><th scope="col" class="r">Registrert (t)</th><th scope="col">Fravær</th><th scope="col">Merknad</th><th scope="col" class="r">Saldo (t)</th><th scope="col"><span class="sr">Handling</span></th></tr></thead>`;
 const jump = () => `<form class="row" data-form="jump"><label class="f">Legg til en annen dag<input type="date" id="jumpDate" value="${today()}"></label><button type="submit" class="btn">Åpne dag</button></form>`;
 
 function vWeek() {
   const a = S.weekStart, list = range(a, addDays(a, 6)), w = agg(list), td = today();
   const openD = list.filter(s => s >= td && norm(s) > 0 && !calc(s).has);
-  let tip = ""; if (w.rem > 0 && openD.length) tip = `Fordel ${H(w.rem)} t over ${openD.length} gjenstående ${openD.length === 1 ? "dag" : "dager"}: ${H(w.rem / openD.length)} t per dag.`; else if (w.rem < -TOL) tip = `Du er ${H(-w.rem)} t over målet for uka.`;
+  let tip = ""; if (w.rem > 0 && openD.length) tip = `${H(w.rem / openD.length)} t per gjenstående arbeidsdag.`; else if (w.rem < -TOL) tip = `${H(-w.rem)} t over ukemålet.`;
   const g = Math.max(...list.map(sickGrad));
   return `<div class="nav"><button type="button" class="btn sm" data-act="weekNav" data-n="-7" aria-label="Forrige uke">←</button><h2>Uke ${isoWeek(a)} <span class="mut small">${dm(a)} – ${dm(addDays(a, 6))}</span></h2><button type="button" class="btn sm" data-act="weekNav" data-n="7" aria-label="Neste uke">→</button><button type="button" class="btn sm" data-act="weekNow">Denne uka</button><span class="sp"></span>${jump()}</div>
   <section class="tiles" aria-label="Ukesammendrag">
-    ${tile("Arbeidet", H(w.net) + " t", "")}
-    ${tile(g ? `Tillatt (${100 - g} % arbeid)` : "Mål", H(w.target) + " t", "Normtid minus fravær", bar(w.target ? w.net / w.target * 100 : 0, w.rem < -TOL))}
+    ${tile("Registrert", H(w.net) + " t", "")}
+    ${tile(g ? `Beregnet ramme (${100 - g} %)` : "Ukemål", H(w.target) + " t", "Normtid minus fravær", bar(w.target ? w.net / w.target * 100 : 0, w.rem < -TOL))}
     ${tile(w.rem >= 0 ? "Gjenstår" : "Over", H(Math.abs(w.rem)) + " t", tip)}
     ${tile("Saldo hittil", `<span class="${w.bal >= 0 ? "pos" : "neg"}">${HS(w.bal)} t</span>`, "Registrerte dager")}
   </section>
@@ -199,7 +199,7 @@ function vMonth() {
   const name = MN[m - 1][0].toUpperCase() + MN[m - 1].slice(1) + " " + y;
   return `<div class="nav"><button type="button" class="btn sm" data-act="monthNav" data-n="-1" aria-label="Forrige måned">←</button><h2>${name}</h2><button type="button" class="btn sm" data-act="monthNav" data-n="1" aria-label="Neste måned">→</button><button type="button" class="btn sm" data-act="monthNow">Denne måneden</button><span class="sp"></span><button type="button" class="btn" data-act="exportMonth">Eksporter CSV</button></div>
   <section class="tiles" aria-label="Månedssammendrag">
-    ${tile("Arbeidet", H(w.net) + " t", "")}
+    ${tile("Registrert", H(w.net) + " t", "")}
     ${tile("Normtid", H(w.target) + " t", "Etter fravær og helligdager")}
     ${tile("Saldo i måneden", `<span class="${w.bal >= 0 ? "pos" : "neg"}">${HS(w.bal)} t</span>`, "Registrerte dager")}
     ${tile("Fravær", "", abs)}
@@ -229,7 +229,7 @@ function vAlloc() {
   const th = `<thead><tr><th scope="col">NAME</th><th scope="col" class="r">Timer</th><th scope="col" class="r">% av arbeidet</th></tr></thead>`;
   return `<div class="nav"><label class="f">Periode<select id="rangeSel" data-sel="range">${opt.map(([k, l]) => `<option value="${k}"${S.range === k ? " selected" : ""}>${l}</option>`).join("")}</select></label><span class="mut">${dm(d.a)} – ${dm(d.b)}</span><span class="sp"></span><button type="button" class="btn" data-act="copyAlloc">Kopier tabell</button><button type="button" class="btn" data-act="exportAlloc">Eksporter CSV</button></div>
   <section class="tiles" aria-label="Fordelingssammendrag">
-    ${tile("Arbeidet", H(d.worked) + " t", "")}
+    ${tile("Registrert", H(d.worked) + " t", "")}
     ${tile("Ufordelt", pct(d.un, d.worked), H(d.un) + " t uten kunde eller kategori")}
     ${tile("Intern tid", pct(intern, d.worked), "Interne møter og administrasjon")}
     ${tile("Koblet til sak/epic", pct(d.ref, d.worked), H(d.ref) + " t med referanse")}
@@ -246,13 +246,13 @@ function vSick() {
   if (p && p.from && p.to && p.from <= p.to) {
     const ws = sickWeeks(p); let tw = 0, tt = 0, ts = 0;
     const rows = ws.map(x => { tw += x.w.net; tt += x.w.target; ts += x.sy; const rem = x.w.rem; return `<tr><th scope="row" class="num">Uke ${isoWeek(x.m)}</th><td class="num">${dm(x.from)} – ${dm(x.to)}</td><td class="r num">${H(x.w.target)}</td><td class="r num">${H(x.w.net)}</td><td class="r num ${rem < -TOL ? "neg" : ""}">${rem >= 0 ? H(rem) + " igjen" : H(-rem) + " over"}</td><td class="r num">${H(x.sy)}</td><td class="r num">${x.full ? Math.round(x.w.net / x.full * 100) + " %" : ""}</td><td><span class="pill ${x.st[0]}">${x.st[1]}</span></td></tr>`; }).join("");
-    tbl = `<section class="card scroll"><div class="nav tight"><h2>Uke for uke: ${dmy(p.from)} – ${dmy(p.to)}, ${100 - p.grad} % arbeid tillatt</h2><span class="sp"></span><button type="button" class="btn" data-act="sickCopy">Kopier oppsummering</button><button type="button" class="btn" data-act="sickCsv">Eksporter CSV</button></div><table><caption class="sr">Arbeidstid uke for uke i valgt periode</caption><thead><tr><th scope="col">Uke</th><th scope="col">Dager</th><th scope="col" class="r">Tillatt (t)</th><th scope="col" class="r">Arbeidet (t)</th><th scope="col" class="r">Differanse</th><th scope="col" class="r">Fravær (t)</th><th scope="col" class="r">Arbeidsgrad</th><th scope="col">Status</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th scope="row">Sum</th><td></td><td class="r num">${H(tt)}</td><td class="r num">${H(tw)}</td><td class="r num">${tt - tw >= 0 ? H(tt - tw) + " igjen" : H(tw - tt) + " over"}</td><td class="r num">${H(ts)}</td><td></td><td></td></tr></tfoot></table><p class="note">Tillatt arbeid er normtid minus sykmeldingsgrad, uke for uke. Du kan fordele timene fritt gjennom uka. Ferie og avspasering i uka reduserer tillatt arbeid. «Over grensen» betyr mer enn ${TOL} min over.</p></section>`;
+    tbl = `<section class="card scroll"><div class="nav tight"><h2>Uke for uke: ${dmy(p.from)} – ${dmy(p.to)}, beregnet ramme ${100 - p.grad} %</h2><span class="sp"></span><button type="button" class="btn" data-act="sickCopy">Kopier oppsummering</button><button type="button" class="btn" data-act="sickCsv">Eksporter CSV</button></div><table><caption class="sr">Arbeidstid uke for uke i valgt periode</caption><thead><tr><th scope="col">Uke</th><th scope="col">Dager</th><th scope="col" class="r">Beregnet ramme (t)</th><th scope="col" class="r">Registrert (t)</th><th scope="col" class="r">Differanse</th><th scope="col" class="r">Fravær (t)</th><th scope="col" class="r">Arbeidsgrad</th><th scope="col">Status</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th scope="row">Sum</th><td></td><td class="r num">${H(tt)}</td><td class="r num">${H(tw)}</td><td class="r num">${tt - tw >= 0 ? H(tt - tw) + " igjen" : H(tw - tt) + " over"}</td><td class="r num">${H(ts)}</td><td></td><td></td></tr></tfoot></table><p class="note">Beregnet ramme er normtid minus fraværsgrad, uke for uke. Ferie og avspasering reduserer rammen. Beregningen bygger på det du har registrert, og er ikke en vurdering av hva du har lov til å jobbe. «Over beregnet ramme» betyr mer enn ${TOL} min over.</p></section>`;
   } else tbl = `<section class="card"><div class="empty">Legg inn en periode for å følge arbeidstiden uke for uke.</div></section>`;
   return `<section class="card"><h2>Perioder med gradert fravær</h2>
     ${ps.length ? `<div class="scroll"><table><caption class="sr">Perioder med gradert fravær</caption><thead><tr><th scope="col">Fra</th><th scope="col">Til</th><th scope="col">Fraværsgrad</th><th scope="col"><span class="sr">Handlinger</span></th></tr></thead><tbody>${list}</tbody></table></div>` : '<div class="empty">Ingen perioder lagt inn.</div>'}
     <form class="row top-gap" data-form="sick" novalidate><label class="f">Fra<input type="date" id="sFrom" aria-describedby="sErr"></label><label class="f">Til<input type="date" id="sTo" aria-describedby="sErr"></label><label class="f">Fraværsgrad (%)<input id="sGrad" class="num" inputmode="numeric" placeholder="60" size="6" aria-describedby="sErr"></label><button type="submit" class="btn pri">Legg til periode</button></form>
     <p class="err" id="sErr" role="alert"></p>
-    <p class="note">I perioden settes normtid ned med graden, slik at flextid regnes mot det du faktisk skal jobbe.</p></section>${tbl}`;
+    <p class="note">I perioden settes normtiden ned med fraværsgraden, og flextid regnes mot den beregnede rammen.</p></section>${tbl}`;
 }
 function vSettings() {
   const s = S.settings, lb = lsGet(K_BACKUP);
@@ -263,9 +263,9 @@ function vSettings() {
     <p class="note">Norske helligdager regnes ut automatisk og har normtid 0. Dager uten registrering teller ikke i flextid, men vises som «Mangler».</p></section>
   <section class="card"><h2>Kunder</h2>
     <label class="f">Kundenavn, ett per linje<textarea id="custList" class="tall">${esc((s.customers || []).join("\n"))}</textarea></label>
-    <p class="note">Brukes som forslag når du fordeler timer. Listen lagres bare på denne enheten.</p></section>
+    <p class="note">Forslag når du fordeler timer. Lagres bare på denne enheten.</p></section>
   <section class="card"><h2>Sikkerhetskopi</h2>
-    <p class="note first">Dataene lagres bare i denne nettleseren på denne enheten. Last ned en sikkerhetskopi jevnlig, og bruk den til å flytte dataene til en annen enhet.</p>
+    <p class="note first">Dataene lagres bare i denne nettleseren. Ta sikkerhetskopi jevnlig. Filen kan også flytte dataene til en annen enhet.</p>
     <div class="row top-gap"><button type="button" class="btn" data-act="backup">Last ned sikkerhetskopi</button>
     <div class="file"><input type="file" id="importFile" accept="application/json,.json"><label for="importFile" class="btn">Importer sikkerhetskopi</label></div></div>
     <p class="note">${lb ? "Siste sikkerhetskopi: " + dmy(lb) + "." : "Du har ikke tatt sikkerhetskopi ennå."}</p></section>
@@ -369,8 +369,8 @@ function allocCsv() {
   return csv(rows);
 }
 function sickText(p) {
-  const ws = sickWeeks(p), L = [`Gradert fravær ${dmy(p.from)} – ${dmy(p.to)} (${p.grad} % fravær, ${100 - p.grad} % arbeid tillatt)`];
-  for (const x of ws) L.push(`Uke ${isoWeek(x.m)} (${dm(x.from)} – ${dm(x.to)}): arbeidet ${H(x.w.net)} t av ${H(x.w.target)} t tillatt. ${x.st[1]}.`);
+  const ws = sickWeeks(p), L = [`Gradert fravær ${dmy(p.from)} – ${dmy(p.to)} (${p.grad} % fravær, beregnet ramme ${100 - p.grad} %)`];
+  for (const x of ws) L.push(`Uke ${isoWeek(x.m)} (${dm(x.from)} – ${dm(x.to)}): registrert ${H(x.w.net)} t, beregnet ramme ${H(x.w.target)} t. ${x.st[1]}.`);
   return L.join("\n");
 }
 function backup() {
@@ -409,7 +409,7 @@ const ACT = {
   backup,
   importGo: () => { if (!pendingImport) return; for (const k in pendingImport.days) { S.days[k] = pendingImport.days[k]; lsSet(K_DAY + k, JSON.stringify(S.days[k])); } S.settings = pendingImport.settings; persistSettings(); const n = Object.keys(pendingImport.days).length; pendingImport = null; closeDlg(); render(); toast(n + " dager importert"); },
   copyAlloc: () => { const d = allocData(), L = ["Kategori\tTimer\t% av arbeidet"]; for (const c of CATS) L.push(`${c}\t${H(d.cat[c] || 0)}\t${pct(d.cat[c] || 0, d.worked)}`); L.push(`Ufordelt\t${H(d.un)}\t${pct(d.un, d.worked)}`); L.push(""); L.push("Kunde\tTimer\t% av arbeidet"); for (const [k, v] of Object.entries(d.kun).sort((x, y) => y[1] - x[1])) L.push(`${k}\t${H(v)}\t${pct(v, d.worked)}`); copyText(L.join("\n")); },
-  gCopy: el => copyText(gDrafts(TFCore.advise(GB).kind)[+el.dataset.i][1]),
+  gCopy: el => copyText(gDrafts(TFCore.advise(GB))[+el.dataset.i][2]),
   gPrompt: () => copyText(gPrompt()),
   gtdDel: el => { const id = el.dataset.id; if (gtdConfirm !== id) { gtdConfirm = id; render(); return; } gtdConfirm = null; gtdSave({ items: gtd().items.filter(x => x.id !== id) }, true); $("#gtdText").focus(); },
   gtdReview: () => { gtdSave({ reviewed: today() }, true); toast("Ukesgjennomgang registrert"); },
@@ -417,7 +417,7 @@ const ACT = {
   sickDel: el => setSettings({ sick: S.settings.sick.filter(p => p.id !== el.dataset.id) }),
   sickSel: el => { S.sickId = el.dataset.id; render(); },
   sickCopy: () => { const p = S.settings.sick.find(x => x.id === S.sickId); if (p) copyText(sickText(p)); },
-  sickCsv: () => { const p = S.settings.sick.find(x => x.id === S.sickId); if (!p) return; const r = [["Uke", "Fra", "Til", "Tillatt (t)", "Arbeidet (t)", "Differanse (t)", "Fravær (t)", "Status"]]; for (const x of sickWeeks(p)) r.push([isoWeek(x.m), dmy(x.from), dmy(x.to), dec(x.w.target), dec(x.w.net), dec(x.w.target - x.w.net), dec(x.sy), x.st[1]]); saveFile("gradert-fravaer-" + p.from + ".csv", csv(r)); }
+  sickCsv: () => { const p = S.settings.sick.find(x => x.id === S.sickId); if (!p) return; const r = [["Uke", "Fra", "Til", "Beregnet ramme (t)", "Registrert (t)", "Differanse (t)", "Fravær (t)", "Status"]]; for (const x of sickWeeks(p)) r.push([isoWeek(x.m), dmy(x.from), dmy(x.to), dec(x.w.target), dec(x.w.net), dec(x.w.target - x.w.net), dec(x.sy), x.st[1]]); saveFile("gradert-fravaer-" + p.from + ".csv", csv(r)); }
 };
 const calcHas = s => { const d = S.days[s]; return d && (calc(s).has || d.note || d.home); };
 const FORMS = {
