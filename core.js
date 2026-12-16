@@ -110,6 +110,33 @@ function makeCore(S, clock) {
   return { sickGrad, norm, openSeg, calc, dayEmpty, agg, flexTotal, sickWeeks };
 }
 
+/* ---------- fletting mellom enheter ----------
+   Hver side: { days, settings, st: { d: {dato: tid}, s: {innstilling: tid} } }.
+   En dag eller innstilling med nyere tidsstempel vinner. En slettet dag har stempel, men ingen data.
+   Ved likt stempel vinner det som ligger på Disk, men en dag som bare finnes på én side beholdes. */
+const cleanStamps = m => { const o = {}; if (m && typeof m === "object") for (const k in m) if (+m[k] > 0) o[k] = +m[k]; return o; };
+function mergeData(L, R) {
+  const out = { days: {}, settings: {}, st: { d: {}, s: {} } };
+  let toLocal = false, toRemote = false;
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const pick = (lHas, rHas, lt, rt) => (rt > lt || (rt === lt && rHas)) ? "r" : "l";   // likt stempel: Disk vinner, så enhetene blir like
+  const side = (lo, ro, lst, rst, put, stamp) => {
+    const keys = new Set([...Object.keys(lo), ...Object.keys(lst), ...Object.keys(ro), ...Object.keys(rst)]);
+    for (const k of keys) {
+      const lHas = k in lo, rHas = k in ro, lt = lst[k] || 0, rt = rst[k] || 0;
+      const w = pick(lHas, rHas, lt, rt);
+      const has = w === "r" ? rHas : lHas, v = w === "r" ? ro[k] : lo[k], t = Math.max(lt, rt);
+      if (has) put[k] = v; if (t) stamp[k] = t;
+      if (lHas !== has || (has && !same(lo[k], v)) || (lst[k] || 0) !== t) toLocal = true;
+      if (rHas !== has || (has && !same(ro[k], v)) || (rst[k] || 0) !== t) toRemote = true;
+    }
+  };
+  side(L.days || {}, R.days || {}, cleanStamps(L.st && L.st.d), cleanStamps(R.st && R.st.d), out.days, out.st.d);
+  side(L.settings || {}, R.settings || {}, cleanStamps(L.st && L.st.s), cleanStamps(R.st && R.st.s), out.settings, out.st.s);
+  out.toLocal = toLocal; out.toRemote = toRemote;
+  return out;
+}
+
 /* Fanen «Grenser»: hvem eier kundeoppfølgingen, og hvem utfører arbeidet?
    type: commercial|followup|coordination|support|delivery|decision|sensitive. doer: self|other|unclear|leader */
 function advise({ type, risk, take, time, who }) {
@@ -138,5 +165,5 @@ function cleanGtd(g) {
   return { items, reviewed: date(g && g.reviewed) };
 }
 
-root.TFCore = { pad, iso, parseD, addDays, dow, mondayOf, isoWeek, tm, mt, sum, range, parseDur, easter, holidays, holiday, TOL, makeCore, advise, cleanGtd };
+root.TFCore = { pad, iso, parseD, addDays, dow, mondayOf, isoWeek, tm, mt, sum, range, parseDur, easter, holidays, holiday, TOL, makeCore, advise, cleanGtd, mergeData, cleanStamps };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -1,9 +1,9 @@
 /* Arbeidsro – service worker.
-   Alt er lokalt (ingen eksterne fonter), så appen fungerer uten nett.
+   Alt er lokalt (ingen eksterne fonter), så appen fungerer uten nett. Synk mot Google Disk går utenom.
    Nettet først, lager som reserve, så du alltid får nyeste versjon. Øk VERSION når filene endres. */
-var VERSION = 'v7';
+var VERSION = 'v8';
 var APP = 'arbeidsro-app-' + VERSION;
-var SHELL = ['./', 'index.html', 'app.css', 'app.js', 'grenser.js', 'gtd.js', 'core.js', 'fonts.css',
+var SHELL = ['./', 'index.html', 'app.css', 'app.js', 'grenser.js', 'gtd.js', 'core.js', 'sync.js', 'fonts.css',
   'fonts/NaPNcYPdHfdVxJw0IfIP0lvYFqijb-UxCtm5_wdGseiJn3q0oEZ-W2Q.woff2',
   'fonts/3y9K6as8bTXq_nANBjzKo3IeZx8z6up5BeSl9D4dj_x9PpZBMlGIInHWUSNIpvI.woff2',
   'fonts/tss4AoFBci4C4gvhPXrt3wjT1MqSzhA4t7IIcncBiwKthFyDGC0iwCc.woff2',

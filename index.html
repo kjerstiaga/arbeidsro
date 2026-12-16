@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Arbeidsro</title>
 <meta name="description" content="Arbeidsro: timeføring, GTD og grensesetting. logg inn og ut med ett trykk, lunsj, fravær, flextid mot 7,5 timer per dag, fordeling på kunde og kategori, gradert fravær per uke og CSV-eksport.">
 <meta name="theme-color" content="#1A1613" media="(prefers-color-scheme: dark)">
@@ -23,7 +23,7 @@
 <div class="wrap">
   <header class="top">
     <div><h1>Arbeidsro</h1><div class="sub-date" id="dateLine"></div></div>
-    <div class="sync" id="sync" role="status">Laster …</div>
+    <div class="syncbox"><div class="sync" id="sync" role="status">Laster …</div><button type="button" class="btn sm" id="syncBtn" data-act="syncNow" hidden>Synk</button></div>
   </header>
   <nav class="tabs" id="tabs" aria-label="Visninger"></nav>
   <nav class="tabs sub" id="subtabs" aria-label="Undervisninger" hidden></nav>
@@ -38,5 +38,6 @@
 <script src="grenser.js"></script>
 <script src="gtd.js"></script>
 <script src="app.js"></script>
+<script src="sync.js"></script>
 </body>
 </html>

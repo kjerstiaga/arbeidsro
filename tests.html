@@ -101,6 +101,24 @@ eq("ingen merknad om å overta når det er din oppgave", T.advise({ type: "comme
 { const g = T.cleanGtd({ items: [{ id: "a1", t: "Ring", list: "next", due: "2026-12-20" }, { t: "" }, { id: "\"><x", t: "B", list: "ukjent", due: "i morgen" }], reviewed: "2026-12-11" });
   eq("tomme oppgaver forkastes", g.items.length, 2); eq("ukjent liste havner i innboksen", g.items[1].list, "inbox"); eq("ugyldig id byttes ut", g.items[1].id, "g1"); eq("ugyldig frist fjernes", g.items[1].due, ""); eq("manglende GTD gir tom liste", T.cleanGtd(undefined).items, []); }
 
+/* Synk: fletting */
+{ const d1 = { seg: [{ i: "08:00", o: "16:00" }] }, d2 = { seg: [{ i: "09:00", o: "15:00" }] };
+  let m = T.mergeData({ days: { "2026-12-01": d1 }, settings: {}, st: { d: { "2026-12-01": 5 }, s: {} } }, { days: { "2026-12-01": d2 }, settings: {}, st: { d: { "2026-12-01": 9 }, s: {} } });
+  eq("nyere dag fra Disk vinner", m.days["2026-12-01"], d2); eq("lokalt må oppdateres", m.toLocal, true); eq("Disk trenger ikke oppdateres", m.toRemote, false);
+  m = T.mergeData({ days: { "2026-12-01": d1 }, settings: {}, st: { d: { "2026-12-01": 9 }, s: {} } }, { days: { "2026-12-01": d2 }, settings: {}, st: { d: { "2026-12-01": 5 }, s: {} } });
+  eq("nyere lokal dag vinner", m.days["2026-12-01"], d1); eq("Disk må oppdateres", m.toRemote, true);
+  m = T.mergeData({ days: {}, settings: {}, st: { d: { "2026-12-01": 9 }, s: {} } }, { days: { "2026-12-01": d2 }, settings: {}, st: { d: { "2026-12-01": 5 }, s: {} } });
+  eq("nyere sletting vinner", "2026-12-01" in m.days, false);
+  m = T.mergeData({ days: { "2026-12-01": d1 }, settings: {}, st: { d: {}, s: {} } }, { days: { "2026-12-02": d2 }, settings: {}, st: { d: {}, s: {} } });
+  eq("første synk slår sammen dager", Object.keys(m.days).sort(), ["2026-12-01", "2026-12-02"]); eq("begge sider oppdateres ved første synk", [m.toLocal, m.toRemote], [true, true]);
+  m = T.mergeData({ days: {}, settings: { role: "A", normMin: 450 }, st: { d: {}, s: { role: 9 } } }, { days: {}, settings: { role: "B", normMin: 420 }, st: { d: {}, s: { normMin: 7 } } });
+  eq("innstillinger flettes per felt", [m.settings.role, m.settings.normMin], ["A", 420]);
+  m = T.mergeData({ days: { a: d1 }, settings: { x: 1 }, st: { d: { a: 3 }, s: { x: 2 } } }, { days: { a: d1 }, settings: { x: 1 }, st: { d: { a: 3 }, s: { x: 2 } } });
+  eq("like sider gir ingen endring", [m.toLocal, m.toRemote], [false, false]);
+  m = T.mergeData({ days: { a: d1 }, settings: {}, st: { d: {}, s: {} } }, { days: { a: d2 }, settings: {}, st: { d: {}, s: {} } });
+  eq("likt stempel: Disk vinner, så enhetene blir like", m.days.a, d2);
+  eq("ugyldige stempler fjernes", T.cleanStamps({ a: "x", b: 4, c: -1 }), { b: 4 }); }
+
 document.getElementById("sum").textContent = fails ? `${fails} av ${n} tester feilet` : `Alle ${n} tester består`;
 document.title = (fails ? "FEIL " : "OK ") + n;
 </script></body></html>

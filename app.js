@@ -26,7 +26,12 @@ let M = null;   // åpen dialog: {type:"edit"|"copy"|"import", ...}
 let shownDay = today();
 
 /* ---------- lagring (localStorage på denne enheten) ---------- */
-const K_DAY = "tf:d:", K_SET = "tf:settings", K_BACKUP = "tf:lastBackup";
+const K_DAY = "tf:d:", K_SET = "tf:settings", K_BACKUP = "tf:lastBackup", K_ST = "tf:stamps";
+let ST = { d: {}, s: {} }, setSnap = {};   // tidsstempler for synk, og innstillingene slik de sist ble lagret
+const stampNow = prev => Math.max(Date.now(), (prev || 0) + 1);
+const snapSettings = () => { setSnap = {}; for (const k in S.settings) setSnap[k] = JSON.stringify(S.settings[k]); };
+const saveStamps = () => lsSet(K_ST, JSON.stringify(ST));
+const syncSoon = () => { if (window.Sync) Sync.soon(); };
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); S.saveErr = false; return true; } catch (e) { S.saveErr = true; return false; } }
 function lsDel(k) { try { localStorage.removeItem(k); } catch (e) { S.saveErr = true; } }
@@ -43,9 +48,26 @@ function loadAll() {
     S.storageOk = true;
   } catch (e) { S.storageOk = false; }
   S.days = days; S.settings = { ...DEF, ...(st || {}) };
+  let j = null; try { j = JSON.parse(lsGet(K_ST) || "null"); } catch (e) { /* skadet: start på nytt */ }
+  ST = { d: TFCore.cleanStamps(j && j.d), s: TFCore.cleanStamps(j && j.s) };
+  snapSettings();
 }
-function persistDay(s) { const v = S.days[s]; if (v) lsSet(K_DAY + s, JSON.stringify(v)); else lsDel(K_DAY + s); paintSync(); }
-function persistSettings() { lsSet(K_SET, JSON.stringify(S.settings)); paintSync(); }
+function persistDay(s) { const v = S.days[s]; if (v) lsSet(K_DAY + s, JSON.stringify(v)); else lsDel(K_DAY + s); ST.d[s] = stampNow(ST.d[s]); saveStamps(); paintSync(); syncSoon(); }
+function persistSettings() {
+  lsSet(K_SET, JSON.stringify(S.settings));
+  for (const k of new Set([...Object.keys(S.settings), ...Object.keys(setSnap)])) { const v = JSON.stringify(S.settings[k]); if (v !== setSnap[k]) { ST.s[k] = stampNow(ST.s[k]); setSnap[k] = v; } }
+  saveStamps(); paintSync(); syncSoon();
+}
+/* Tar imot flettet data fra Disk og skriver bare det som er endret */
+function applyMerged(m) {
+  for (const k of new Set([...Object.keys(S.days), ...Object.keys(m.days)])) {
+    const a = S.days[k], b = m.days[k];
+    if (JSON.stringify(a) === JSON.stringify(b)) continue;
+    if (b) lsSet(K_DAY + k, JSON.stringify(b)); else lsDel(K_DAY + k);
+  }
+  S.days = m.days; S.settings = { ...DEF, ...m.settings }; ST = m.st;
+  lsSet(K_SET, JSON.stringify(S.settings)); saveStamps(); snapSettings(); render();
+}
 function mutate(s, fn) {
   const cur = JSON.parse(JSON.stringify(S.days[s] || {})); fn(cur); cur.date = s;
   if (dayEmpty(cur)) delete S.days[s]; else S.days[s] = cur;
@@ -90,10 +112,13 @@ function render() {
 function paintSync() {
   const el = $("#sync"); if (!el) return;
   let t = "Lagret på denne enheten", c = "sync";
+  const sy = window.Sync && Sync.label();
+  if (sy) { t = sy[0]; if (sy[1]) c = "sync " + sy[1]; }
   if (!S.storageOk) { t = "Lagrer ikke: nettleseren blokkerer lagring"; c = "sync bad"; }
   else if (S.saveErr) { t = "Kunne ikke lagre siste endring"; c = "sync bad"; }
   if (el.textContent !== t) el.textContent = t;
   el.className = c;
+  const b = $("#syncBtn"); if (b) { const hide = !(window.Sync && Sync.button()); if (hide && document.activeElement === b) $("#view").focus({ preventScroll: true }); b.hidden = hide; }
 }
 function tick() {
   if (document.hidden) return;
@@ -263,9 +288,10 @@ function vSettings() {
     <p class="note">Norske helligdager regnes ut automatisk og har normtid 0. Dager uten registrering teller ikke i flextid, men vises som «Mangler».</p></section>
   <section class="card"><h2>Kunder</h2>
     <label class="f">Kundenavn, ett per linje<textarea id="custList" class="tall">${esc((s.customers || []).join("\n"))}</textarea></label>
-    <p class="note">Forslag når du fordeler timer. Lagres bare på denne enheten.</p></section>
+    <p class="note">Forslag når du fordeler timer.</p></section>
+  ${window.Sync ? Sync.card() : ""}
   <section class="card"><h2>Sikkerhetskopi</h2>
-    <p class="note first">Dataene lagres bare i denne nettleseren. Ta sikkerhetskopi jevnlig. Filen kan også flytte dataene til en annen enhet.</p>
+    <p class="note first">Dataene lagres i denne nettleseren${window.Sync && lsGet("tf:sync") === "on" ? " og på Google Disk" : ""}. Ta sikkerhetskopi jevnlig. Filen kan også flytte dataene til en annen enhet.</p>
     <div class="row top-gap"><button type="button" class="btn" data-act="backup">Last ned sikkerhetskopi</button>
     <div class="file"><input type="file" id="importFile" accept="application/json,.json"><label for="importFile" class="btn">Importer sikkerhetskopi</label></div></div>
     <p class="note">${lb ? "Siste sikkerhetskopi: " + dmy(lb) + "." : "Du har ikke tatt sikkerhetskopi ennå."}</p></section>
@@ -407,7 +433,7 @@ const ACT = {
   exportAll: () => saveFile("timer-alle.csv", dayCsv(Object.keys(S.days).filter(calcHas))),
   exportAlloc: () => saveFile("fordeling-" + allocRange()[0] + ".csv", allocCsv()),
   backup,
-  importGo: () => { if (!pendingImport) return; for (const k in pendingImport.days) { S.days[k] = pendingImport.days[k]; lsSet(K_DAY + k, JSON.stringify(S.days[k])); } S.settings = pendingImport.settings; persistSettings(); const n = Object.keys(pendingImport.days).length; pendingImport = null; closeDlg(); render(); toast(n + " dager importert"); },
+  importGo: () => { if (!pendingImport) return; for (const k in pendingImport.days) { S.days[k] = pendingImport.days[k]; persistDay(k); } S.settings = pendingImport.settings; persistSettings(); const n = Object.keys(pendingImport.days).length; pendingImport = null; closeDlg(); render(); toast(n + " dager importert"); },
   copyAlloc: () => { const d = allocData(), L = ["Kategori\tTimer\t% av arbeidet"]; for (const c of CATS) L.push(`${c}\t${H(d.cat[c] || 0)}\t${pct(d.cat[c] || 0, d.worked)}`); L.push(`Ufordelt\t${H(d.un)}\t${pct(d.un, d.worked)}`); L.push(""); L.push("Kunde\tTimer\t% av arbeidet"); for (const [k, v] of Object.entries(d.kun).sort((x, y) => y[1] - x[1])) L.push(`${k}\t${H(v)}\t${pct(v, d.worked)}`); copyText(L.join("\n")); },
   gCopy: el => copyText(gDrafts(TFCore.advise(GB))[+el.dataset.i][2]),
   gPrompt: () => copyText(gPrompt()),
